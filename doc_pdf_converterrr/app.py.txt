@@ -1,0 +1,36 @@
+from flask import Flask, request,
+render_template, send_file
+from pdf2docx import Converter
+import os
+
+app = Flask(__name__)
+UPLOAD_FOLDER = 'uploads'
+os.makedirs(UPLOAD_FOLDER, exist_ok=True)
+
+@app.route('/')
+def index():
+    return render_template('index.html')
+
+@app.route('/convert', methods=['POST'])
+def convert():
+    file = request.files['file']
+    operation = request.form['operation']
+    filename = file.filename
+    input_path = os.path.join(UPLOAD_FOLDER, filename)
+    file.save(input_path)
+
+    if operation == 'pdf_to_docx':
+        output_path = 
+os.path.join(UPLOAD_FOLDER,
+ filename.replace('.pdf', '.docx'))
+        cv = Converter(input_path)
+        cv.convert(output_path)
+        cv.close()
+    else:
+        return "DOCX to PDF not supported in Render (Windows-only library)", 400
+
+    return send_file(output_path,
+ as_attachment=True)
+
+if __name__ == '__main__':
+    app.run()
